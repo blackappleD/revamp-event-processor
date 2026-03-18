@@ -39,7 +39,7 @@
     - 定义 UserSummaryStore 抽象基类（ABC），方法返回 UserSummaryResponseSchema
     - _Requirements: 7.1, 7.2_
   
-  - [ ] 3.2 创建 app/config.py，实现配置加载
+  - [x] 3.2 创建 app/config.py，实现配置加载
     - 实现 load_config 函数，从根目录 config.yml 加载配置
     - 定义 DatabaseConfig 和 ServerConfig 数据类
     - 添加配置验证（必需字段检查）
