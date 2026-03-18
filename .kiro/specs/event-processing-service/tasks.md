@@ -33,8 +33,8 @@
     - 实现 create_summary_response（UserSummaryDB → UserSummaryResponseSchema）
     - _Requirements: 1.3, 1.4_
 
-- [ ] 3. 实现数据访问层（Storage Layer）
-  - [ ] 3.1 创建 app/storage/base.py，定义存储抽象接口
+- [-] 3. 实现数据访问层（Storage Layer）
+  - [x] 3.1 创建 app/storage/base.py，定义存储抽象接口
     - 定义 EventStore 抽象基类（ABC），方法接受 EventCreateSchema 参数
     - 定义 UserSummaryStore 抽象基类（ABC），方法返回 UserSummaryResponseSchema
     - _Requirements: 7.1, 7.2_
