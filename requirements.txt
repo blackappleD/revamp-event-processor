@@ -13,7 +13,8 @@ aiomysql==0.2.0
 pyyaml==6.0.1
 
 # 数据验证
-pydantic==2.5.3
+pydantic==2.10.4
+pydantic-core==2.27.2
 
 # 测试框架
 pytest==7.4.4
