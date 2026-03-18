@@ -45,7 +45,7 @@
     - 添加配置验证（必需字段检查）
     - _Requirements: 7.1_
   
-  - [ ] 3.3 创建 app/storage/database.py，实现数据库连接管理
+  - [x] 3.3 创建 app/storage/database.py，实现数据库连接管理
     - 实现 DatabaseManager 类，从 config.yml 加载数据库配置
     - 使用 SQLModel 创建异步引擎（create_async_engine）
     - 配置连接池参数（pool_size、ma_overflow、pool_recycle）
