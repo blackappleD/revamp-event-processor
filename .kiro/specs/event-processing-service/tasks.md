@@ -149,7 +149,7 @@
     - **Validates: Requirements 5.5**
 
 - [ ] 7. 实现集成测试
-  - [ ]* 7.1 创建 tests/integration/test_end_to_end.py
+  - [x]* 7.1 创建 tests/integration/test_end_to_end.py
     - 测试完整流程：提交事件 → 查询统计 → 验证结果
     - 测试幂等性端到端场景（重复提交相同 event_id）
     - 使用 http.AsyncClient 测试异步端点
