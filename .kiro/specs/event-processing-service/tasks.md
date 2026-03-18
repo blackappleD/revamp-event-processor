@@ -6,7 +6,7 @@
 
 ## Tasks
 
-- [ ] 1. 项目初始化和依赖配置
+- [x] 1. 项目初始化和依赖配置
   - 创建项目目录结构（app/、tests/）
   - 创建 requirements.tt 文件，包含 FastAPI、Uvicorn、SQLModel、aiomysql、PyYAML、Hypothesis、pytest、http
   - 创建 config.yml 配置文件，包含数据库连接配置和服务器配置
@@ -54,7 +54,7 @@
     - 实现 close 方法关闭连接池
     - _Requirements: 7.1_
   
-  - [ ] 3.4 创建 app/storage/mysql.py，实现 MySQL 存储
+  - [x] 3.4 创建 app/storage/mysql.py，实现 MySQL 存储
     - 实现 MySQLEventStore 类
     - 实现 save_event 方法（接受 EventCreateSchema，转换为 Event 模型后 INSERT）
     - 实现 event_eists 方法（SELECT event_id FROM events WHERE event_id = ?）
