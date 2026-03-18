@@ -92,15 +92,15 @@
     - 返回 ProcessResult（is_duplicate、success、error）
     - _Requirements: 3.2, 3.5, 4.1, 4.2, 4.3, 4.4_
   
-  - [ ]* 4.3 编写属性测试验证幂等性保证
+  - [x]* 4.3 编写属性测试验证幂等性保证
     - **Property 5: 幂等性保证**
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.5**
   
-  - [ ]* 4.4 编写属性测试验证事件类型与计数器映射
+  - [x]* 4.4 编写属性测试验证事件类型与计数器映射
     - **Property 6: 事件类型与计数器映射**
     - **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
   
-  - [ ]* 4.5 编写属性测试验证统计查询 Round-Trip
+  - [x]* 4.5 编写属性测试验证统计查询 Round-Trip
     - **Property 7: 统计查询 Round-Trip**
     - **Validates: Requirements 5.2, 5.3**
 
