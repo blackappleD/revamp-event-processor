@@ -118,7 +118,7 @@
     - 添加全局异常处理器，捕获数据库错误返回 500 或 503
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.4, 3.3_
   
-  - [ ] 6.2 创建 app/api/users.py，实现用户统计查询端点
+  - [x] 6.2 创建 app/api/users.py，实现用户统计查询端点
     - 实现 GET /users/{user_id}/summary 路由
     - 使用 Path 参数验证 user_id（min_length=1）
     - 调用 UserSummaryStore.get_summary 获取统计数据
