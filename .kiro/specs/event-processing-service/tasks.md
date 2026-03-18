@@ -33,7 +33,7 @@
     - 实现 create_summary_response（UserSummaryDB → UserSummaryResponseSchema）
     - _Requirements: 1.3, 1.4_
 
-- [-] 3. 实现数据访问层（Storage Layer）
+- [x] 3. 实现数据访问层（Storage Layer）
   - [x] 3.1 创建 app/storage/base.py，定义存储抽象接口
     - 定义 EventStore 抽象基类（ABC），方法接受 EventCreateSchema 参数
     - 定义 UserSummaryStore 抽象基类（ABC），方法返回 UserSummaryResponseSchema
@@ -77,8 +77,8 @@
     - **Property 8: 不存在用户返回零值**
     - **Validates: Requirements 5.4**
 
-- [ ] 4. 实现业务逻辑层（Business Logic Layer）
-  - [ ] 4.1 创建 app/services/idempotency.py，实现幂等性保护
+- [-] 4. 实现业务逻辑层（Business Logic Layer）
+  - [x] 4.1 创建 app/services/idempotency.py，实现幂等性保护
     - 实现 IdempotencyGuard 类
     - 实现 is_duplicate 方法（检查 event_id 是否存在）
     - 实现 register 方法（注册新 event_id）
