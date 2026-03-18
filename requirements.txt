@@ -4,6 +4,7 @@ uvicorn[standard]==0.27.0
 
 # 数据库 ORM
 sqlmodel==0.0.14
+sqlalchemy[asyncio]==2.0.25
 
 # 数据库驱动
 aiomysql==0.2.0

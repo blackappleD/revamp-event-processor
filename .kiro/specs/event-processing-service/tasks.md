@@ -148,7 +148,7 @@
     - **Property 9: 无效 user_id 查询拒绝**
     - **Validates: Requirements 5.5**
 
-- [ ] 7. 实现集成测试
+- [x] 7. 实现集成测试
   - [x]* 7.1 创建 tests/integration/test_end_to_end.py
     - 测试完整流程：提交事件 → 查询统计 → 验证结果
     - 测试幂等性端到端场景（重复提交相同 event_id）
