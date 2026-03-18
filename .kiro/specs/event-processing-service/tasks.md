@@ -13,7 +13,7 @@
   - 创建 .gitignore 文件
   - _Requirements: 7.1_
 
-- [-] 2. 实现数据模型层
+- [x] 2. 实现数据模型层
   - [x] 2.1 创建 app/models/database.py 文件，实现 SQLModel 数据库模型
     - 定义 EventType 枚举（product_view、add_to_cart、purchase）
     - 定义 Event 数据库模型（映射到 events 表）
@@ -28,7 +28,7 @@
     - 添加字段验证规则（min_length、ge 等）
     - _Requirements: 1.2, 1.3, 1.4, 5.2_
   
-  - [ ] 2.3 在 app/models/schemas.py 中实现模型转换函数
+  - [x] 2.3 在 app/models/schemas.py 中实现模型转换函数
     - 实现 create_event_from_schema（EventCreateSchema → Event）
     - 实现 create_summary_response（UserSummaryDB → UserSummaryResponseSchema）
     - _Requirements: 1.3, 1.4_
