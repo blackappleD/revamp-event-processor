@@ -155,7 +155,7 @@
     - 使用 http.AsyncClient 测试异步端点
     - _Requirements: 1.1, 2.1, 3.5, 4.1, 5.1_
   
-  - [ ]* 7.2 创建 tests/integration/test_concurrency.py
+  - [x]* 7.2 创建 tests/integration/test_concurrency.py
     - 测试并发提交事件的正确性
     - 使用 asyncio.gather 模拟多个并发请求
     - 验证统计数据的原子性更新
