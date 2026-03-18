@@ -85,7 +85,7 @@
     - 使用 EventStore 的 event_eists 方法
     - _Requirements: 3.1, 3.2, 3.4_
   
-  - [ ] 4.2 创建 app/services/processor.py，实现事件处理器
+  - [x] 4.2 创建 app/services/processor.py，实现事件处理器
     - 实现 EventProcessor 类
     - 实现 process_event 方法，协调幂等性检查、事件存储和统计更新
     - 根据 event_type 映射到对应的计数器（views、adds_to_cart、purchases）
