@@ -42,6 +42,9 @@ htmlcov/
 # 日志
 *.log
 
+# 配置文件（包含敏感信息）
+config.yml
+
 # 操作系统
 .DS_Store
 Thumbs.db

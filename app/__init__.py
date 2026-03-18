@@ -1,1 +1,1 @@
-# Event Processing Service - 事件处理服务
+# Event Processing Service

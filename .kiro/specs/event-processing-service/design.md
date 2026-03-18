@@ -2,7 +2,7 @@
 
 ## Overview
 
-事件处理服务是一个基于 Python 的 RESTful API 服务，负责接收、存储和统计用户行为事件。系统采用内存数据库实现快速的事件处理和查询，同时通过模块化设计保证未来可扩展到分布式架构。
+事件处理服务是一个基于 Python 的 RESTful API 服务，负责接收、存储和统计用户行为事件。系统采用 MySQL 数据库实现可靠的数据持久化和查询，同时通过模块化设计保证未来可扩展到分布式架构。
 
 ### 核心功能
 
@@ -14,9 +14,11 @@
 ### 技术选型理由
 
 - **Web 框架**: FastAPI - 原生支持 Pydantic、自动生成 OpenAPI 文档、异步支持、类型提示友好
-- **数据存储**: Python 字典 + asyncio.Lock - 满足内存存储需求，简单高效
-- **数据验证**: Pydantic - FastAPI 原生集成，提供强类型验证和自动文档生成
-- **并发控制**: asyncio.Lock - 保证统计更新的原子性，支持异步操作
+- **数据存储**: MySQL - 提供可靠的数据持久化、ACID 事务保证、成熟的生态系统和运维工具
+- **ORM 框架**: SQLModel - 结合 SQLAlchemy 和 Pydantic,提供统一的数据模型定义、类型验证和数据库映射
+- **数据库驱动**: aiomysql (异步驱动) - 提供异步数据库操作和连接池管理
+- **配置管理**: PyYAML - 使用 config.yml 文件管理数据库连接、服务端口等配置项
+- **并发控制**: MySQL 事务 + 行锁 - 保证统计更新的原子性和数据一致性
 
 ## Architecture
 
@@ -36,8 +38,12 @@ graph TB
     
     SummaryAPI --> UserSummaryStore
     
+    EventStore --> MySQL[(MySQL Database)]
+    UserSummaryStore --> MySQL
+    
     style EventStore fill:#e1f5ff
     style UserSummaryStore fill:#e1f5ff
+    style MySQL fill:#ffe1e1
 ```
 
 ### 分层架构
@@ -56,8 +62,9 @@ graph TB
 │  - User Summary Store Interface     │
 ├─────────────────────────────────────┤
 │    Storage Implementation           │
-│  - In-Memory Event Store            │  ← 内存存储实现
-│  - In-Memory Summary Store          │
+│  - MySQL Event Store                │  ← MySQL 存储实现
+│  - MySQL Summary Store              │
+│  - Database Connection Manager      │  ← 连接池管理
 └─────────────────────────────────────┘
 ```
 
@@ -67,8 +74,9 @@ graph TB
 2. **Event Validator**: FastAPI + Pydantic 自动验证（无需单独实现）
 3. **Idempotency Guard**: 检测重复 event_id，保证幂等性
 4. **Event Processor**: 协调事件存储和统计更新
-5. **Event Store**: 持久化事件数据（内存实现）
-6. **User Summary Store**: 维护用户统计数据（内存实现）
+5. **Event Store**: 持久化事件数据到 MySQL
+6. **User Summary Store**: 维护用户统计数据（MySQL 实现）
+7. **Database Connection Manager**: 管理 MySQL 连接池和会话生命周期
 
 ## Components and Interfaces
 
@@ -79,7 +87,7 @@ graph TB
 POST /events
 Content-Type: application/json
 
-Request Body (Pydantic Model):
+Request Body (EventCreateSchema):
 {
     "event_id": "string",      # 唯一事件标识
     "user_id": "string",       # 用户标识
@@ -87,13 +95,13 @@ Request Body (Pydantic Model):
     "product_id": "string"     # 商品标识
 }
 
-Response (201 Created - 新事件):
+Response (201 Created - 新事件) (EventResponseSchema):
 {
     "status": "created",
     "event_id": "string"
 }
 
-Response (200 OK - 重复事件):
+Response (200 OK - 重复事件) (EventResponseSchema):
 {
     "status": "duplicate",
     "event_id": "string"
@@ -110,9 +118,14 @@ Response (422 Unprocessable Entity - FastAPI 自动验证失败):
     ]
 }
 
-Response (500 Internal Server Error):
+Response (500 Internal Server Error - 数据库错误):
 {
     "error": "string"
+}
+
+Response (503 Service Unavailable - 数据库连接失败):
+{
+    "error": "Database connection unavailable"
 }
 ```
 
@@ -122,7 +135,7 @@ Response (500 Internal Server Error):
 # 用户统计查询端点
 GET /users/{user_id}/summary
 
-Response (200 OK):
+Response (200 OK) (UserSummaryResponseSchema):
 {
     "user_id": "string",
     "views": int,              # 浏览次数
@@ -145,8 +158,8 @@ Response (422 Unprocessable Entity):
 ### 3. Event Validator
 
 ```python
-# FastAPI 通过 Pydantic 模型自动完成验证
-# 无需单独的 EventValidator 类
+# FastAPI 通过 Pydantic Schema (EventCreateSchema) 自动完成验证
+# 数据库模型 (Event) 与 API Schema 分离,避免直接暴露数据库结构
 # 验证失败时 FastAPI 自动返回 422 Unprocessable Entity
 ```
 
@@ -171,9 +184,12 @@ class IdempotencyGuard:
 class EventProcessor:
     """事件处理器 - 协调事件存储和统计更新"""
     
-    async def process_event(self, event: UserEvent) -> ProcessResult:
+    async def process_event(self, event: EventCreateSchema) -> ProcessResult:
         """
         处理事件：存储事件并更新用户统计
+        
+        Args:
+            event: API Schema 对象,不是数据库模型
         
         Returns:
             ProcessResult(is_duplicate, success, error)
@@ -188,18 +204,23 @@ class EventStore(ABC):
     """事件存储抽象接口 - 支持未来替换存储后端"""
     
     @abstractmethod
-    async def save_event(self, event: UserEvent) -> bool:
-        """保存事件数据"""
+    async def save_event(self, event: EventCreateSchema) -> bool:
+        """
+        保存事件数据到 MySQL
+        
+        Args:
+            event: API Schema 对象,内部转换为数据库模型
+        """
         pass
     
     @abstractmethod
     async def event_exists(self, event_id: str) -> bool:
-        """检查事件是否存在"""
+        """检查事件是否存在于 MySQL"""
         pass
     
     @abstractmethod
-    async def get_events_by_user(self, user_id: str) -> List[UserEvent]:
-        """获取用户的所有事件（用于调试和审计）"""
+    async def get_events_by_user(self, user_id: str) -> List[Event]:
+        """从 MySQL 获取用户的所有事件（返回数据库模型）"""
         pass
 ```
 
@@ -211,23 +232,58 @@ class UserSummaryStore(ABC):
     
     @abstractmethod
     async def increment_counter(self, user_id: str, counter_type: str) -> None:
-        """增加用户的指定计数器"""
+        """在 MySQL 中增加用户的指定计数器（使用事务和行锁）"""
         pass
     
     @abstractmethod
-    async def get_summary(self, user_id: str) -> UserSummary:
-        """获取用户统计数据"""
+    async def get_summary(self, user_id: str) -> UserSummaryResponseSchema:
+        """
+        从 MySQL 获取用户统计数据
+        
+        Returns:
+            UserSummaryResponseSchema: API 响应 Schema,从数据库模型转换而来
+        """
+        pass
+```
+
+### 8. Database Connection Manager
+
+```python
+class DatabaseManager:
+    """数据库连接管理器 - 管理 MySQL 连接池和会话"""
+    
+    def __init__(self, config: dict):
+        """从 config.yml 加载数据库配置"""
+        pass
+    
+    async def get_session(self) -> AsyncSession:
+        """获取数据库会话"""
+        pass
+    
+    async def close(self):
+        """关闭数据库连接池"""
         pass
 ```
 
 ## Data Models
 
-### UserEvent (Pydantic Model)
+### 数据模型分层设计
+
+遵循 FastAPI 最佳实践,将数据模型分为三层:
+
+1. **Database Models (SQLModel)**: 定义数据库表结构、索引和关系,仅用于数据库操作
+2. **API Schemas (Pydantic)**: 定义请求验证和响应序列化规则,用于 API 接口
+3. **Domain Models (可选)**: 在复杂业务逻辑中使用的纯 Python 对象
+
+**关键原则**: 不要直接将数据库模型暴露给 API 接口,使用独立的 Schema 层进行数据传输。
+
+### 1. Database Models (SQLModel)
 
 ```python
-from pydantic import BaseModel, Field
-from enum import Enum
+from sqlmodel import SQLModel, Field
 from datetime import datetime
+from enum import Enum
+from typing import Optional
 
 class EventType(str, Enum):
     """事件类型枚举"""
@@ -235,55 +291,172 @@ class EventType(str, Enum):
     ADD_TO_CART = "add_to_cart"
     PURCHASE = "purchase"
 
-class UserEvent(BaseModel):
-    """用户行为事件模型"""
+class Event(SQLModel, table=True):
+    """事件数据库模型 - 映射到 events 表"""
+    __tablename__ = "events"
+    
+    id: Optional[int] = Field(default=None, primary_key=True)
+    event_id: str = Field(max_length=255, unique=True, index=True, nullable=False)
+    user_id: str = Field(max_length=100, index=True, nullable=False)
+    event_type: EventType = Field(nullable=False)
+    product_id: str = Field(max_length=100, nullable=False)
+    timestamp: datetime = Field(default_factory=datetime.utcnow, nullable=False)
+
+class UserSummaryDB(SQLModel, table=True):
+    """用户统计数据库模型 - 映射到 user_summaries 表"""
+    __tablename__ = "user_summaries"
+    
+    user_id: str = Field(max_length=100, primary_key=True)
+    views: int = Field(default=0, ge=0, nullable=False)
+    adds_to_cart: int = Field(default=0, ge=0, nullable=False)
+    purchases: int = Field(default=0, ge=0, nullable=False)
+    updated_at: datetime = Field(default_factory=datetime.utcnow, nullable=False)
+```
+
+### 2. API Schemas (Pydantic)
+
+```python
+from pydantic import BaseModel, Field
+
+class EventCreateSchema(BaseModel):
+    """事件创建请求 Schema - API 输入"""
     event_id: str = Field(..., min_length=1, description="唯一事件标识")
     user_id: str = Field(..., min_length=1, description="用户标识")
     event_type: EventType = Field(..., description="事件类型")
     product_id: str = Field(..., min_length=1, description="商品标识")
-    timestamp: datetime = Field(default_factory=datetime.utcnow, description="事件接收时间")
     
     class Config:
-        use_enum_values = True  # 序列化时使用枚举值
-```
+        use_enum_values = True
 
-### UserSummary (Pydantic Model)
+class EventResponseSchema(BaseModel):
+    """事件响应 Schema - API 输出"""
+    status: str = Field(..., description="created 或 duplicate")
+    event_id: str = Field(..., description="事件标识")
 
-```python
-class UserSummary(BaseModel):
-    """用户行为统计模型"""
+class UserSummaryResponseSchema(BaseModel):
+    """用户统计响应 Schema - API 输出"""
     user_id: str
-    views: int = Field(default=0, ge=0, description="浏览次数")
-    adds_to_cart: int = Field(default=0, ge=0, description="加购次数")
-    purchases: int = Field(default=0, ge=0, description="购买次数")
+    views: int = Field(ge=0, description="浏览次数")
+    adds_to_cart: int = Field(ge=0, description="加购次数")
+    purchases: int = Field(ge=0, description="购买次数")
 ```
 
-### 内存存储结构
-
+**模型转换示例**:
 ```python
-# Event Store 内存结构
-events_db: Dict[str, UserEvent] = {}
-# Key: event_id, Value: UserEvent 对象
+# API Schema → Database Model
+def create_event_from_schema(schema: EventCreateSchema) -> Event:
+    return Event(
+        event_id=schema.event_id,
+        user_id=schema.user_id,
+        event_type=schema.event_type,
+        product_id=schema.product_id
+    )
 
-# User Summary Store 内存结构
-user_summaries: Dict[str, Dict[str, int]] = {}
-# Key: user_id, Value: {"views": int, "adds_to_cart": int, "purchases": int}
-
-# 异步锁保护
-events_lock = asyncio.Lock()
-summaries_lock = asyncio.Lock()
+# Database Model → API Schema
+def create_summary_response(db_model: UserSummaryDB) -> UserSummaryResponseSchema:
+    return UserSummaryResponseSchema(
+        user_id=db_model.user_id,
+        views=db_model.views,
+        adds_to_cart=db_model.adds_to_cart,
+        purchases=db_model.purchases
+    )
 ```
+
+### MySQL 数据库结构
+
+#### 配置管理
+
+项目配置使用 YAML 文件保存在根目录的 `config.yml` 中：
+
+```yaml
+database:
+  host: localhost
+  port: 3306
+  user: event_service
+  password: your_password
+  database: event_processing
+  pool_size: 10
+  max_overflow: 20
+  pool_recycle: 3600
+  echo: false  # SQLModel 引擎日志输出
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  reload: false
+```
+
+#### 表结构设计
+
+**events 表**:
+```sql
+CREATE TABLE events (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    event_id VARCHAR(255) NOT NULL UNIQUE,
+    user_id VARCHAR(100) NOT NULL,
+    event_type ENUM('product_view', 'add_to_cart', 'purchase') NOT NULL,
+    product_id VARCHAR(100) NOT NULL,
+    timestamp DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    INDEX idx_user_id (user_id),
+    INDEX idx_event_type (event_type),
+    INDEX idx_timestamp (timestamp)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+**user_summaries 表**:
+```sql
+CREATE TABLE user_summaries (
+    user_id VARCHAR(100) PRIMARY KEY,
+    views INT UNSIGNED NOT NULL DEFAULT 0,
+    adds_to_cart INT UNSIGNED NOT NULL DEFAULT 0,
+    purchases INT UNSIGNED NOT NULL DEFAULT 0,
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    INDEX idx_updated_at (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+#### SQLModel 数据库模型
+
+SQLModel 已在上面的 "Database Models (SQLModel)" 部分定义。
+
+**SQLModel 优势**:
+- 结合 SQLAlchemy 和 Pydantic 的优势
+- 类型安全的数据库模型定义
+- 自动类型验证和序列化
+- 与 FastAPI 无缝集成
+- 但遵循最佳实践,数据库模型不直接暴露给 API,使用独立的 Pydantic Schema
 
 ### 存储操作的并发安全
 
-所有对共享数据结构的读写操作都需要通过异步锁保护：
+使用 MySQL 事务和行锁保证并发安全：
 
 ```python
-# 示例：原子性更新用户统计
-async with summaries_lock:
-    if user_id not in user_summaries:
-        user_summaries[user_id] = {"views": 0, "adds_to_cart": 0, "purchases": 0}
-    user_summaries[user_id][counter_type] += 1
+from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+# 示例：原子性更新用户统计（使用 SQLModel 和数据库事务）
+async with AsyncSession(engine) as session:
+    async with session.begin():
+        # 使用 SELECT ... FOR UPDATE 获取行锁
+        statement = select(UserSummaryDB).where(
+            UserSummaryDB.user_id == user_id
+        ).with_for_update()
+        result = await session.execute(statement)
+        summary = result.scalar_one_or_none()
+        
+        if summary is None:
+            summary = UserSummaryDB(user_id=user_id)
+            session.add(summary)
+        
+        # 更新计数器
+        if counter_type == "views":
+            summary.views += 1
+        elif counter_type == "adds_to_cart":
+            summary.adds_to_cart += 1
+        elif counter_type == "purchases":
+            summary.purchases += 1
+        
+        await session.commit()
 ```
 
 
@@ -437,12 +610,27 @@ logging.warning(f"Duplicate event: event_id={event_id}")       # 幂等性触发
 logging.error(f"Storage failed: {error}", exc_info=True)       # 存储失败
 ```
 
-### 错误恢复机制
+### 数据库错误处理
 
-由于使用内存存储，当前版本不支持持久化错误恢复。未来扩展方向：
-- 使用 Redis 等持久化内存数据库
-- 实现 Write-Ahead Log (WAL)
-- 定期快照备份
+**连接失败**:
+- 启动时检查数据库连接，失败则拒绝启动
+- 运行时连接断开，自动重连（连接池机制）
+- 重连失败返回 503 Service Unavailable
+
+**查询超时**:
+- 设置查询超时时间（默认 5 秒）
+- 超时返回 504 Gateway Timeout
+- 记录慢查询日志
+
+**事务冲突**:
+- 使用乐观锁或悲观锁处理并发更新
+- 死锁检测和自动重试（最多 3 次）
+- 重试失败返回 500 Internal Server Error
+
+**数据库初始化**:
+- 使用 SQLModel.metadata.create_all() 在应用启动时自动创建表
+- 简化部署流程,无需额外的迁移步骤
+- 适合快速开发和小型项目
 
 ## Testing Strategy
 
