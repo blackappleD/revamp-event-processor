@@ -108,7 +108,7 @@
   - 运行所有单元测试和属性测试，确保无错误
   - 如有问题请询问用户
 
-- [-] 6. 实现 API 层（FastAPI Routes）
+- [x] 6. 实现 API 层（FastAPI Routes）
   - [x] 6.1 创建 app/api/events.py，实现事件接收端点
     - 实现 POST /events 路由
     - 使用 EventCreateSchema 验证请求体（Pydantic 自动验证）
@@ -166,8 +166,8 @@
   - 检查代码覆盖率（目标 ≥ 90%）
   - 如有问题请询问用户
 
-- [ ] 9. 编写项目文档
-  - [ ] 9.1 创建 README.md 文件
+- [-] 9. 编写项目文档
+  - [x] 9.1 创建 README.md 文件
     - 添加项目简介和核心功能说明
     - 说明数据模型分层设计（Database Models vs API Schemas）
     - 说明数据库表结构（events、user_summaries）
@@ -178,7 +178,7 @@
     - 说明如何运行测试（pytest tests/）
     - _Requirements: 6.1, 6.2, 6.3, 6.5_
   
-  - [ ] 9.2 在 README.md 中添加架构扩展说明
+  - [x] 9.2 在 README.md 中添加架构扩展说明
     - 说明当前 MySQL 单机部署的限制
     - 提供扩展到分布式架构的思路（读写分离、主从复制、分库分表）
     - 说明如何替换存储后端（实现 EventStore 和 UserSummaryStore 接口）
