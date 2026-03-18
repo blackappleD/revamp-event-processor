@@ -65,15 +65,15 @@
     - 添加错误处理（连接失败、查询超时、事务冲突）
     - _Requirements: 2.1, 4.5, 7.2_
   
-  - [ ]* 3.5 编写属性测试验证存储层正确性
+  - [x]* 3.5 编写属性测试验证存储层正确性
     - **Property 3: 事件存储 Round-Trip**
     - **Validates: Requirements 2.1, 2.2**
   
-  - [ ]* 3.7 编写属性测试验证时间戳记录
+  - [x]* 3.7 编写属性测试验证时间戳记录
     - **Property 4: 时间戳自动记录**
     - **Validates: Requirements 2.3**
   
-  - [ ]* 3.8 编写属性测试验证零值返回
+  - [x]* 3.8 编写属性测试验证零值返回
     - **Property 8: 不存在用户返回零值**
     - **Validates: Requirements 5.4**
 
