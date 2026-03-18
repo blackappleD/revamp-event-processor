@@ -1,0 +1,15 @@
+database:
+  host: localhost
+  port: 3306
+  user: event_service
+  password: your_password
+  database: event_processing
+  pool_size: 10
+  max_overflow: 20
+  pool_recycle: 3600
+  echo: false
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  reload: false
