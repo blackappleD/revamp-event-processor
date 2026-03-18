@@ -125,7 +125,7 @@
     - 返回 UserSummaryResponseSchema（不存在用户返回零值）
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
   
-  - [ ] 6.3 创建 app/main.py，配置 FastAPI 应用
+  - [x] 6.3 创建 app/main.py，配置 FastAPI 应用
     - 创建 FastAPI 应用实例
     - 从 config.yml 加载配置
     - 初始化 DatabaseManager 和存储实例
