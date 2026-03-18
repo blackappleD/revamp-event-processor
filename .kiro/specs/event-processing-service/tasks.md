@@ -136,15 +136,15 @@
     - 创建存储实例并注入到路由中（依赖注入）
     - _Requirements: 7.1_
   
-  - [ ]* 6.4 编写属性测试验证 API 字段验证
+  - [x]* 6.4 编写属性测试验证 API 字段验证
     - **Property 1: 事件字段验证完整性**
     - **Validates: Requirements 1.2, 1.4, 1.5**
   
-  - [ ]* 6.5 编写属性测试验证事件类型枚举
+  - [x]* 6.5 编写属性测试验证事件类型枚举
     - **Property 2: 有效事件类型枚举**
     - **Validates: Requirements 1.5**
   
-  - [ ]* 6.6 编写属性测试验证无效 user_id 拒绝
+  - [x]* 6.6 编写属性测试验证无效 user_id 拒绝
     - **Property 9: 无效 user_id 查询拒绝**
     - **Validates: Requirements 5.5**
 
