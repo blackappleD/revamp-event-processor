@@ -77,7 +77,7 @@
     - **Property 8: 不存在用户返回零值**
     - **Validates: Requirements 5.4**
 
-- [-] 4. 实现业务逻辑层（Business Logic Layer）
+- [x] 4. 实现业务逻辑层（Business Logic Layer）
   - [x] 4.1 创建 app/services/idempotency.py，实现幂等性保护
     - 实现 IdempotencyGuard 类
     - 实现 is_duplicate 方法（检查 event_id 是否存在）
@@ -108,8 +108,8 @@
   - 运行所有单元测试和属性测试，确保无错误
   - 如有问题请询问用户
 
-- [ ] 6. 实现 API 层（FastAPI Routes）
-  - [ ] 6.1 创建 app/api/events.py，实现事件接收端点
+- [-] 6. 实现 API 层（FastAPI Routes）
+  - [x] 6.1 创建 app/api/events.py，实现事件接收端点
     - 实现 POST /events 路由
     - 使用 EventCreateSchema 验证请求体（Pydantic 自动验证）
     - 调用 EventProcessor.process_event 处理事件
