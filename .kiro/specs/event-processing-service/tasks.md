@@ -14,14 +14,14 @@
   - _Requirements: 7.1_
 
 - [-] 2. 实现数据模型层
-  - [-] 2.1 创建 app/models/database.py 文件，实现 SQLModel 数据库模型
+  - [x] 2.1 创建 app/models/database.py 文件，实现 SQLModel 数据库模型
     - 定义 EventType 枚举（product_view、add_to_cart、purchase）
     - 定义 Event 数据库模型（映射到 events 表）
     - 定义 UserSummaryDB 数据库模型（映射到 user_summaries 表）
     - 配置表名、索引、字段约束（ma_length、unique、nullable）
     - _Requirements: 1.2, 1.5, 2.2, 2.3_
   
-  - [ ] 2.2 创建 app/models/schemas.py 文件，实现 API Schemas
+  - [x] 2.2 创建 app/models/schemas.py 文件，实现 API Schemas
     - 定义 EventCreateSchema（API 请求输入，包含 event_id、user_id、event_type、product_id）
     - 定义 EventResponseSchema（API 响应输出，包含 status、event_id）
     - 定义 UserSummaryResponseSchema（API 响应输出，包含 user_id、views、adds_to_cart、purchases）
